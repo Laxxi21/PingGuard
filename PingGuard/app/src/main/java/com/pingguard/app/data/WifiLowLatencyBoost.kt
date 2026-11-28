@@ -23,13 +23,12 @@ class WifiLowLatencyBoost(context: Context) : Boost {
         }
         if (!wifiPresent) return BoostStatus.WAITING_FOR_WIFI
         if (wifi == null) return BoostStatus.UNSUPPORTED
-        if (Build.VERSION.SDK_INT >= 30 && !wifi.isLowLatencyModeSupported) return BoostStatus.UNSUPPORTED
         return try {
             val l = lock ?: wifi.createWifiLock(WifiManager.WIFI_MODE_FULL_LOW_LATENCY, "PingGuard:lowlatency")
                 .also { it.setReferenceCounted(false); lock = it }
             if (!l.isHeld) l.acquire()
             BoostStatus.HELD
-        } catch (_: SecurityException) {
+        } catch (_: Exception) {
             BoostStatus.UNSUPPORTED
         }
     }
